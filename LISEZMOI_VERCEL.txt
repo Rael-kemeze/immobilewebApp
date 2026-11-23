@@ -1,0 +1,13 @@
+IMMOBILE sur Vercel
+===================
+1. Variables d'environnement (Vercel > Project > Settings > Environment Variables, environnement Production) :
+     SUPABASE_URL, SUPABASE_KEY (cle service_role), CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY,
+     CLOUDINARY_API_SECRET, CLOUDINARY_FOLDER=immobile, WEB_SECRET_KEY (longue chaine aleatoire),
+     COOKIE_SECURE=1, APK_URL=/downloads/IMMOBILE.apk
+2. Deploiement avec la ligne de commande :
+     npm install -g vercel
+     vercel login
+     cd ~/Telechargements/immo/immobile_vercel
+     vercel --prod
+3. Vercel affiche l'adresse https://xxxx.vercel.app : c'est le site ET l'API.
+4. Region : si votre projet Supabase est en Europe, ajoutez  "regions": ["cdg1"]  dans vercel.json.
