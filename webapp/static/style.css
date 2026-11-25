@@ -120,3 +120,7 @@ fieldset{border:1px solid var(--bd);border-radius:var(--r);background:#fff;paddi
 .cta-anim{animation:cta-ring 1.8s ease-out infinite,cta-breathe 1.8s ease-in-out infinite!important}
 .cta-link{display:inline-block;padding:8px 16px;border-radius:12px;background:var(--g);color:#fff!important;font-weight:700;text-decoration:none!important}
 @media (prefers-reduced-motion:reduce){.cta-anim{animation:none!important}}
+
+/* conditions de location (ajouter_location.py) */
+.rent-box{background:#E6F2EB;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}.rent-box[hidden]{display:none}.rent-box .lbl{font-weight:600;font-size:.9rem;color:var(--g)}
+.rent-info{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 0;font-size:.95rem}

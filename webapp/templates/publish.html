@@ -48,6 +48,23 @@
         <label class="check"><input type="checkbox" name="prix_discutable" value="1" {{ 'checked' if f.get('prix_discutable') }}> Prix discutable</label>
         <label class="check"><input type="checkbox" name="prix_sur_place" value="1" data-onsite {{ 'checked' if f.get('prix_sur_place') }}> Prix communiqué sur place</label>
       </div>
+      <div class="rent-box" data-rent>
+        {% set av = (f.get('avance_mois') or f.get('avance') or ('' if bien else '3'))|string %}
+        {% set ca = (f.get('caution_mois') or f.get('caution') or ('' if bien else '1'))|string %}
+        <span class="lbl">Conditions de location</span>
+        <div class="grid2">
+          <label>Avance loyer
+            <select name="avance_mois">
+              <option value="0" {{ 'selected' if av == '0' }}>Pas d'avance</option>
+              {% for n in (1, 2, 3, 6, 8, 10, 12) %}<option value="{{ n }}" {{ 'selected' if av == n|string }}>{{ n }} mois</option>{% endfor %}
+            </select></label>
+          <label>Caution
+            <select name="caution_mois">
+              <option value="0" {{ 'selected' if ca == '0' }}>Pas de caution</option>
+              {% for n in (1, 2, 3) %}<option value="{{ n }}" {{ 'selected' if ca == n|string }}>{{ n }} mois</option>{% endfor %}
+            </select></label>
+        </div>
+      </div>
       {{ geo('country_code', f.get('country_code','CM'), f.get('city',''), cities_json, other_city, f.get('city_other','')) }}
       <label>Quartier<input type="text" name="locality" value="{{ f.get('locality','') }}" maxlength="60" required></label>
       <label>Numéro WhatsApp pour vous contacter<input type="tel" name="whatsapp" value="{{ f.get('whatsapp','') }}" inputmode="tel" required></label>

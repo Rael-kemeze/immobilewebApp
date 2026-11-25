@@ -149,6 +149,15 @@
     if (onsite) { onsite.addEventListener("change", syncPrice); syncPrice(); }
     function syncRooms() { var c = $("input[name=categorie]:checked", form); if (rooms) rooms.hidden = !!(c && c.value === "TERRAIN"); }
     $$("input[name=categorie]", form).forEach(function (r) { r.addEventListener("change", syncRooms); }); syncRooms();
+    var rent = $("[data-rent]", form);
+    function syncRent() {
+      var t = $("input[name=transaction]:checked", form), on = !!(t && t.value === "LOCATION");
+      rent.hidden = !on; $$("select", rent).forEach(function (s) { s.disabled = !on; });
+    }
+    if (rent) {
+      $$("input[name=transaction]", form).forEach(function (r) { r.addEventListener("change", syncRent); });
+      syncRent();
+    }
     var kit = $("[data-kitchen]", form);
     function syncKitchen() {
       var c = $("input[name=categorie]:checked", form), off = !!(c && c.value === "TERRAIN");

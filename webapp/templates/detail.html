@@ -37,6 +37,8 @@
     <div class="tags"><span class="badge {{ 'badge-sale' if b.transaction == 'VENTE' else 'badge-rent' }} static">{{ tr_labels.get(b.transaction, '') }}</span><span class="badge static">{{ cat_labels.get(b.categorie, b.categorie) }}</span>{% if is_featured(b) %}<span class="badge badge-star static">Sponsorisé</span>{% endif %}</div>
     <h1>{{ b.titre }}</h1>
     <div class="price big">{{ price_text(b) }}{% if b.prix_discutable and not b.prix_sur_place %} <small>· discutable</small>{% endif %}</div>
+    {% if b.transaction == 'LOCATION' %}{% set av = b.avance_mois if b.avance_mois is not none else b.avance %}{% set ca = b.caution_mois if b.caution_mois is not none else b.caution %}
+    {% if av is not none or ca is not none %}<p class="rent-info"><span>Avance : <b>{{ (av|string ~ ' mois') if av else 'aucune' }}</b></span><span>Caution : <b>{{ (ca|string ~ ' mois') if ca else 'aucune' }}</b></span></p>{% endif %}{% endif %}
     <p class="muted loc">{{ icon('pin', 16) }} {{ b.locality }}, {{ b.city }}{% if country %}, {{ country.name }}{% endif %} · {{ time_ago(b.created_at) }}</p>
     <div class="facts">
       {% if b.chambres is not none and b.chambres != '' %}<div>{{ icon('bed', 20) }}<b>{{ b.chambres }}</b><span>Chambres</span></div>{% endif %}

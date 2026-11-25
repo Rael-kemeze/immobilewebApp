@@ -409,6 +409,21 @@ def _kitchen_fields(form, cat):
             "cuisine_type": ctype}, None
 
 
+def _rent_fields(form, tr):
+    """Avance et caution en mois (location uniquement), memes champs que le mobile."""
+    if tr != "LOCATION":
+        return {"avance_mois": 0, "avance": 0, "caution_mois": 0, "caution": 0}
+    def pick(name, allowed, default):
+        try:
+            v = int(str(form.get(name) or default).strip())
+        except ValueError:
+            v = default
+        return v if v in allowed else default
+    av = pick("avance_mois", (0, 1, 2, 3, 6, 8, 10, 12), 3)
+    ca = pick("caution_mois", (0, 1, 2, 3), 1)
+    return {"avance_mois": av, "avance": av, "caution_mois": ca, "caution": ca}
+
+
 app.jinja_env.globals["kitchen_label"] = kitchen_label
 
 
@@ -728,6 +743,7 @@ def _clean_form(form, creating: bool):
         "prix_discutable": form.get("prix_discutable") == "1", "prix_sur_place": sur_place,
         "whatsapp": whatsapp, "description": desc or None, "superficie": sup, "chambres": ch, "salles_de_bain": sdb, "salons": sal,
         **kitchen,
+        **_rent_fields(form, tr),
     }, None
 
 
