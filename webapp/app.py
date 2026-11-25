@@ -325,12 +325,99 @@ def can_manage(b: dict) -> bool:
     return bool(g.user and (str(b.get("user_id")) == str(g.user["id"]) or is_admin(g.user)))
 
 
+# --- cuisine (interne / externe / aucune) : memes champs que l'application mobile ---------
+KITCHEN_KINDS = ("MAISON", "STUDIO", "CHAMBRE")
+
+
+def _truthy(v) -> bool:
+    if v is True:
+        return True
+    if isinstance(v, (int, float)):
+        return v != 0
+    if isinstance(v, str):
+        return v.strip().lower() in ("true", "1", "t", "yes", "interne", "externe")
+    return False
+
+
+def _kitchen_kind(b: dict):
+    """'both' | 'interne' | 'externe' | 'none' | None (aucune information enregistree)."""
+    i, e = _truthy(b.get("cuisine_interne")), _truthy(b.get("cuisine_externe"))
+    if i and e:
+        return "both"
+    if i:
+        return "interne"
+    if e:
+        return "externe"
+    for key in ("cuisines", "nb_cuisines"):
+        v = b.get(key)
+        if v is not None and str(v).strip() != "":
+            try:
+                if int(float(v)) == 0:
+                    return "none"
+            except (TypeError, ValueError):
+                pass
+    return None
+
+
+def kitchen_label(b: dict):
+    """Libelles de cuisine pour les pages ({'label','short'}) ou None (terrain / pas d'information)."""
+    if (b.get("categorie") or "") not in KITCHEN_KINDS:
+        return None
+    kind = _kitchen_kind(b)
+    table = {"both": ("Interne + externe", "Int. + ext."), "interne": ("Interne", "Interne"),
+             "externe": ("Externe", "Externe"), "none": ("Aucune", "Sans cuisine")}
+    if kind in table:
+        return {"label": table[kind][0], "short": table[kind][1]}
+    ctype = str(b.get("cuisine_type") or b.get("type_cuisine") or "").strip()
+    if ctype:
+        return {"label": ctype, "short": ctype}
+    for key in ("cuisines", "nb_cuisines"):
+        try:
+            if int(float(b.get(key))) > 0:
+                return {"label": "Oui", "short": "Cuisine"}
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
+def _kitchen_checked(form, bien) -> set:
+    """Cases a cocher au chargement du formulaire."""
+    if request.method == "POST":
+        getter = getattr(form, "getlist", None)
+        return set(getter("cuisine")) if getter else set()
+    if bien:
+        kind = _kitchen_kind(bien)
+        return {"both": {"interne", "externe"}, "interne": {"interne"}, "externe": {"externe"},
+                "none": {"none"}}.get(kind, {"interne"})
+    return {"interne"}
+
+
+def _kitchen_fields(form, cat):
+    """(champs a enregistrer, erreur) pour la cuisine."""
+    if cat not in KITCHEN_KINDS:
+        return {}, None
+    getter = getattr(form, "getlist", None)
+    picked = set(getter("cuisine")) if getter else set()
+    interne, externe = "interne" in picked, "externe" in picked
+    if not (interne or externe):
+        if "none" in picked:
+            return {"cuisines": 0, "nb_cuisines": 0, "cuisine_type": "",
+                    "cuisine_interne": False, "cuisine_externe": False}, None
+        return None, "Précisez la cuisine : interne, externe, les deux ou pas de cuisine."
+    ctype = "Int + Ext" if (interne and externe) else ("Interne" if interne else "Externe")
+    return {"cuisine_interne": interne, "cuisine_externe": externe, "cuisines": 1, "nb_cuisines": 1,
+            "cuisine_type": ctype}, None
+
+
+app.jinja_env.globals["kitchen_label"] = kitchen_label
+
+
 @app.context_processor
 def _ctx():
     return {
         "user": g.get("user"), "app_name": APP_NAME, "csrf_token": session.get("csrf", ""),
         "price_text": price_text, "thumb": thumb, "time_ago": time_ago, "is_featured": is_featured,
-        "cat_labels": CATEGORY_LABELS, "tr_labels": TRANSACTION_LABELS, "is_admin": is_admin, "is_super": is_super,
+        "cat_labels": CATEGORY_LABELS, "kitchen_label": kitchen_label, "tr_labels": TRANSACTION_LABELS, "is_admin": is_admin, "is_super": is_super,
         "apk_url": (url_for("download_apk") if _find_apk() else APK_URL), "apk_size": (round(_find_apk().stat().st_size / 1048576, 1) if _find_apk() else None), "monetization": MONETIZATION, "site_url": SITE_URL, "wa_link": wa_link, "tel_link": tel_link,
         "unread": unread_count(g.user["id"]) if g.get("user") else 0,
         "max_photos": MAX_PHOTOS, "countries": COUNTRIES,
@@ -631,11 +718,15 @@ def _clean_form(form, creating: bool):
         return None, "Prix, superficie ou nombre de pièces invalide."
     if not sur_place and not prix:
         return None, "Indiquez le prix (ou cochez « Prix sur place »)."
+    kitchen, kitchen_err = _kitchen_fields(form, cat)
+    if kitchen_err:
+        return None, kitchen_err
     return {
         "titre": titre, "type_bien": C.build_type_bien(tr, cat), "transaction": tr, "categorie": cat,
         "country_code": country, "city": city, "locality": locality, "prix": prix,
         "prix_discutable": form.get("prix_discutable") == "1", "prix_sur_place": sur_place,
         "whatsapp": whatsapp, "description": desc or None, "superficie": sup, "chambres": ch, "salles_de_bain": sdb,
+        **kitchen,
     }, None
 
 
@@ -736,7 +827,7 @@ def publish():
 
 def _publish_ctx(form, bien):
     src = form if (request.method == "POST") else _bien_as_form(bien, g.user)
-    return {"f": src, "bien": bien, "cities_json": json.dumps(C.COUNTRY_CITIES, ensure_ascii=False),
+    return {"f": src, "bien": bien, "kitchen": _kitchen_checked(form, bien), "cities_json": json.dumps(C.COUNTRY_CITIES, ensure_ascii=False),
             "other_city": C.OTHER_CITY, "existing": (bien or {}).get("photos") or []}
 
 

@@ -42,6 +42,7 @@
       {% if b.chambres is not none and b.chambres != '' %}<div>{{ icon('bed', 20) }}<b>{{ b.chambres }}</b><span>Chambres</span></div>{% endif %}
       {% if b.salles_de_bain is not none and b.salles_de_bain != '' %}<div>{{ icon('bath', 20) }}<b>{{ b.salles_de_bain }}</b><span>Salles de bain</span></div>{% endif %}
       {% if b.superficie %}<div>{{ icon('ruler', 20) }}<b>{{ b.superficie }} m²</b><span>Superficie</span></div>{% endif %}
+      {% set kl = kitchen_label(b) %}{% if kl %}<div>{{ icon('kitchen', 20) }}<b>{{ kl.label }}</b><span>Cuisine</span></div>{% endif %}
     </div>
     {% if b.description %}<h2>Description</h2><p class="desc">{{ b.description }}</p>{% endif %}
     {% if owner %}<p class="muted small">Publié par <strong>{{ owner.username }}</strong></p>{% endif %}

@@ -149,6 +149,23 @@
     if (onsite) { onsite.addEventListener("change", syncPrice); syncPrice(); }
     function syncRooms() { var c = $("input[name=categorie]:checked", form); if (rooms) rooms.hidden = !!(c && c.value === "TERRAIN"); }
     $$("input[name=categorie]", form).forEach(function (r) { r.addEventListener("change", syncRooms); }); syncRooms();
+    var kit = $("[data-kitchen]", form);
+    function syncKitchen() {
+      var c = $("input[name=categorie]:checked", form), off = !!(c && c.value === "TERRAIN");
+      kit.hidden = off; $$("input", kit).forEach(function (i) { i.disabled = off; });
+    }
+    if (kit) {
+      $$("input[name=cuisine]", kit).forEach(function (i) {
+        i.addEventListener("change", function () {
+          if (!i.checked) return;
+          $$("input[name=cuisine]", kit).forEach(function (o) {
+            if (o !== i && (i.value === "none" || o.value === "none")) o.checked = false;
+          });
+        });
+      });
+      $$("input[name=categorie]", form).forEach(function (r) { r.addEventListener("change", syncKitchen); });
+      syncKitchen();
+    }
 
     form.addEventListener("submit", function (e) {
       if (!window.fetch || !window.FormData) return; // repli : envoi classique

@@ -29,6 +29,16 @@
         <label>Salles de bain<input type="text" inputmode="numeric" name="salles_de_bain" value="{{ f.get('salles_de_bain','') }}"></label>
         <label>Superficie (m²)<input type="text" inputmode="numeric" name="superficie" value="{{ f.get('superficie','') }}"></label>
       </div>
+      <div class="kitchen" data-kitchen>
+        {% set ks = kitchen|default([]) %}
+        <span class="lbl">Cuisine</span>
+        <div class="checks">
+          <label class="check"><input type="checkbox" name="cuisine" value="interne" {{ 'checked' if 'interne' in ks }}> Cuisine interne</label>
+          <label class="check"><input type="checkbox" name="cuisine" value="externe" {{ 'checked' if 'externe' in ks }}> Cuisine externe</label>
+          <label class="check"><input type="checkbox" name="cuisine" value="none" {{ 'checked' if 'none' in ks }}> Pas de cuisine</label>
+        </div>
+        <small class="muted">Cochez « interne » et « externe » si le bien a les deux.</small>
+      </div>
     </fieldset>
 
     <fieldset><legend>3. Prix et localisation</legend>
