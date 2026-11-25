@@ -714,6 +714,7 @@ def _clean_form(form, creating: bool):
         sup = to_int(form.get("superficie"), 0, 10 ** 7)
         ch = None if cat == "TERRAIN" else to_int(form.get("chambres"), 0, 99)
         sdb = None if cat == "TERRAIN" else to_int(form.get("salles_de_bain"), 0, 99)
+        sal = None if cat == "TERRAIN" else to_int(form.get("salons"), 0, 99)
     except ValueError:
         return None, "Prix, superficie ou nombre de pièces invalide."
     if not sur_place and not prix:
@@ -725,7 +726,7 @@ def _clean_form(form, creating: bool):
         "titre": titre, "type_bien": C.build_type_bien(tr, cat), "transaction": tr, "categorie": cat,
         "country_code": country, "city": city, "locality": locality, "prix": prix,
         "prix_discutable": form.get("prix_discutable") == "1", "prix_sur_place": sur_place,
-        "whatsapp": whatsapp, "description": desc or None, "superficie": sup, "chambres": ch, "salles_de_bain": sdb,
+        "whatsapp": whatsapp, "description": desc or None, "superficie": sup, "chambres": ch, "salles_de_bain": sdb, "salons": sal,
         **kitchen,
     }, None
 

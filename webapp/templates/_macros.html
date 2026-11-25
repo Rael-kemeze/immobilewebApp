@@ -26,6 +26,7 @@
 {%- elif name == 'star' %}<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>
 {%- elif name == 'menu' %}<path d="M3 6h18M3 12h18M3 18h18"/>
 {%- elif name == 'chevron' %}<path d="M6 9l6 6 6-6"/>
+{%- elif name == 'sofa' %}<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 18v2M19 18v2"/>
 {%- elif name == 'kitchen' %}<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M2 10h20M8 7V5M12 7V3M16 7V5"/>
 {%- elif name == 'arrow' %}<path d="M5 12h14M13 6l6 6-6 6"/>
 {%- endif %}</svg>
@@ -53,6 +54,7 @@
       <span>{{ cat_labels.get(b.categorie, b.categorie) }}</span>
       {% if b.chambres %}<span>{{ icon('bed', 14) }} {{ b.chambres }}</span>{% endif %}
       {% if b.salles_de_bain %}<span>{{ icon('bath', 14) }} {{ b.salles_de_bain }}</span>{% endif %}
+      {% if b.salons %}<span>{{ icon('sofa', 14) }} {{ b.salons }}</span>{% endif %}
       {% if b.superficie %}<span>{{ icon('ruler', 14) }} {{ b.superficie }} m²</span>{% endif %}
       {% set kl = kitchen_label(b) %}{% if kl %}<span>{{ icon('kitchen', 14) }} {{ kl.short }}</span>{% endif %}
     </div>
