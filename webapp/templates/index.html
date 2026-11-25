@@ -34,7 +34,7 @@
 {% if not user %}
 <aside class="promo">
   <div><strong>Créez un compte gratuit</strong><span>pour publier, enregistrer vos favoris et recevoir des alertes.</span></div>
-  <div class="promo-btns"><a class="btn btn-primary btn-sm cta-anim" href="{{ url_for('register') }}">Créer un compte</a><a class="btn btn-ghost btn-sm" href="{{ url_for('download') }}">{{ icon('download', 16) }} Appli Android</a></div>
+  <div class="promo-btns"><a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Créer un compte</a><a class="btn btn-ghost btn-sm" href="{{ url_for('download') }}">{{ icon('download', 16) }} Appli Android</a></div>
 </aside>
 {% endif %}
 

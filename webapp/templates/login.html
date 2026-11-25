@@ -10,6 +10,6 @@
     <label>Mot de passe<span class="pw"><input type="password" name="password" autocomplete="current-password" required><button type="button" class="pw-toggle" data-pw aria-label="Afficher le mot de passe">Afficher</button></span></label>
     <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
   </form>
-  <p class="center">Pas encore de compte ? <a class="cta-link cta-anim" href="{{ url_for('register', next=next) }}">Créer un compte</a></p>
+  <p class="center">Pas encore de compte ? <a href="{{ url_for('register', next=next) }}">Créer un compte</a></p>
 </div>
 {% endblock %}
