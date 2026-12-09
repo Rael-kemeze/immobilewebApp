@@ -122,6 +122,25 @@ def _make_client():
     return create_client(SUPABASE_URL, SUPABASE_KEY, options=options)
 
 
+# [boost-tri] annonces boostees (boost_until dans le futur) en premier, ordre inchange sinon
+def _boost_first(rows):
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+
+    def boosted(b):
+        v = b.get("boost_until")
+        if not v:
+            return 1
+        try:
+            d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            if d.tzinfo is None:
+                d = d.replace(tzinfo=timezone.utc)
+            return 0 if d > now else 1
+        except ValueError:
+            return 1
+    return sorted(rows, key=boosted)      # tri stable : l'ordre par date est conserve
+
+
 class Database:
     def __init__(self) -> None:
         self.client = None
@@ -522,7 +541,7 @@ class Database:
             rows = [b for b in rows if (b.get("prix") or 0) <= prix_max]
         if prix_discutable:
             rows = [b for b in rows if b.get("prix_discutable")]
-        return rows
+        return _boost_first(rows)  # [boost-tri]
 
     def get_bien(self, bien_id: str) -> Optional[Dict[str, Any]]:
         if self.mode == "supabase":

@@ -101,6 +101,9 @@ if db.mode != "supabase":
 
 from webapp.api import init_api  # noqa: E402  (API securisee pour l'application mobile)
 init_api(app)
+# [paiements-notchpay]
+from webapp.payments import init_payments
+init_payments(app)
 
 
 
