@@ -427,9 +427,7 @@ def _start_payment(user, body):
         customer["email"] = user["email"]
     try:
         out = _http("POST", "/payments", {"amount": offer["price"], "currency": CURRENCY, "description": desc,
-                                          "reference": ref, "customer": customer,
-                                          "locked_currency": CURRENCY, "locked_country": "CM",
-                                          "locked_channel": METHODS[method]})
+                                          "reference": ref, "customer": customer})
     except NotchError as e:
         created = _row(ref)
         _update(created["id"], {"status": "FAILED", "error": f"init {e.status}: {e.body}"[:300]})
