@@ -61,13 +61,18 @@
     var d=(tel.value||'').replace(/\D/g,''); if(d.indexOf('237')===0&&d.length===12) d=d.slice(3);
     if(!(d.length===9&&d.charAt(0)==='6')){say('Numéro invalide : 9 chiffres commençant par 6.',true);return;}
     var m=document.querySelector('input[name=bst-m]:checked').value;
+    var w=null; try{w=window.open('','_blank');}catch(e){}
+    function shut(){try{if(w)w.close();}catch(e){}}
     busy=true;pay.disabled=true;say('Envoi de la demande de paiement…');
     post('/boost/init',{kind:kind,bien_id:bien,method:m,phone:d}).then(function(r){
-      if(!r.ok){busy=false;pay.disabled=false;say(r.message||'Paiement impossible pour le moment.',true);return;}
-      if(r.pay_url&&!r.direct){window.open(r.pay_url,'_blank');say('Terminez le paiement dans la page qui s’ouvre, puis revenez ici.');}
-      else say('Une demande vient d’être envoyée sur votre téléphone. Validez-la avec votre code secret.');
+      if(!r.ok){shut();busy=false;pay.disabled=false;say(r.message||'Paiement impossible pour le moment.',true);return;}
+      if(r.pay_url&&!r.direct){
+        if(w){w.location.href=r.pay_url;say('Terminez le paiement dans la page qui s’ouvre, puis revenez ici.');}
+        else{say('Redirection vers la page de paiement…');setTimeout(function(){location.href=r.pay_url;},800);return;}
+      }
+      else{shut();say('Une demande vient d’être envoyée sur votre téléphone. Validez-la avec votre code secret.');}
       poll(r.reference,0);
-    }).catch(function(){busy=false;pay.disabled=false;say('Connexion impossible. Réessayez.',true);});
+    }).catch(function(){busy=false;pay.disabled=false;say('Connexion impossible. Réessayez.',true);shut();});
   };
 })();
 </script>
