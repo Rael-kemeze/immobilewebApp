@@ -1,11 +1,29 @@
 {% extends 'base.html' %}{% from '_macros.html' import icon with context %}
-{% block title %}Premium — {{ app_name }}{% endblock %}
+{% from '_boost.html' import buy_btn, boost_dialog with context %}
+{% block title %}Offres — {{ app_name }}{% endblock %}
 {% block content %}
-<div class="auth wide"><h1>Offres Premium</h1><p class="muted">Donnez plus de visibilité à vos annonces.</p>
+{% set cfg = pay_config() %}
+<div class="auth wide"><h1>Offres</h1>
+<p class="muted">Publiez, et donnez plus de visibilité à vos annonces.</p>
+{% if not cfg.monetized %}<div class="flash flash-info">Pour le moment, publier est <b>gratuit</b>. Les offres de publication ci-dessous seront ouvertes bientôt ; le Boost est déjà disponible.</div>{% endif %}
+{% if user %}<div class="flash flash-ok">
+{% if pro_active(user) %}Abonnement <b>Pro</b> actif jusqu'au {{ (user.plan_expires_at or '')[:10] }}.{% else %}Vous êtes sur l'offre gratuite.{% endif %}
+{% if user.credits %} · Annonces achetées disponibles : <b>{{ user.credits }}</b>{% endif %}
+</div>{% endif %}
 <div class="grid2 plans">
-{% for p in plans %}<div class="card-form"><h2>{{ p.name }}</h2><div class="price big">{{ '{:,}'.format(p.price).replace(',', ' ') if p.price else 'Gratuit' }}{% if p.price %} <small>FCFA</small>{% endif %}</div>
-<ul>{% for f in p.features %}<li>{{ icon('check', 14) }} {{ f }}</li>{% endfor %}</ul></div>{% endfor %}
+  <div class="card-form"><h2>Gratuit</h2><div class="price big">0 <small>FCFA</small></div>
+    <ul><li>{{ icon('check', 14) }} {{ cfg.free_listings }} annonces gratuites</li><li>{{ icon('check', 14) }} Photos et contact direct</li></ul></div>
+  <div class="card-form"><h2>Annonce supplémentaire</h2><div class="price big">{{ cfg.pub.price }} <small>FCFA</small></div>
+    <ul><li>{{ icon('check', 14) }} Publiez 1 annonce de plus, sans abonnement</li><li>{{ icon('check', 14) }} Paiement Mobile Money</li></ul>
+    {% if cfg.monetized %}{{ buy_btn('pub', 'Acheter une annonce') }}{% else %}<p class="muted small">Bientôt disponible</p>{% endif %}</div>
+  <div class="card-form"><h2>Pro</h2><div class="price big">{{ cfg.pro.price }} <small>FCFA / {{ cfg.pro.days }} jours</small></div>
+    <ul><li>{{ icon('check', 14) }} Annonces illimitées</li><li>{{ icon('check', 14) }} Badge Pro</li></ul>
+    {% if cfg.monetized %}{{ buy_btn('pro', 'Passer Pro') }}{% else %}<p class="muted small">Bientôt disponible</p>{% endif %}</div>
+  <div class="card-form"><h2>Boost</h2><div class="price big">{{ cfg.boost.price }} <small>FCFA / {{ cfg.boost.days }} jours</small></div>
+    <ul><li>{{ icon('check', 14) }} Votre annonce en tête de liste</li><li>{{ icon('check', 14) }} Badge « Sponsorisé »</li><li>{{ icon('check', 14) }} Facultatif, depuis votre annonce</li></ul>
+    <p><a class="btn btn-ghost btn-sm" href="{{ url_for('my_listings') }}">Mes annonces</a></p></div>
 </div>
-{% if whatsapp %}<p class="center"><a class="btn btn-wa btn-lg" href="https://wa.me/{{ whatsapp }}?text={{ 'Bonjour, je souhaite souscrire à une offre Premium sur IMMOBILE.'|urlencode }}" target="_blank" rel="noopener">{{ icon('chat', 18) }} Souscrire via WhatsApp</a></p>
-{% else %}<p class="muted center">Contactez l'administrateur pour activer une offre.</p>{% endif %}</div>
+{% if whatsapp %}<p class="center"><a class="btn btn-wa" href="https://wa.me/{{ whatsapp }}?text={{ 'Bonjour, j\'ai une question sur les offres IMMOBILE.'|urlencode }}" target="_blank" rel="noopener">{{ icon('chat', 18) }} Une question ? WhatsApp</a></p>{% endif %}
+</div>
+{{ boost_dialog() }}
 {% endblock %}

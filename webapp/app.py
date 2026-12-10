@@ -102,7 +102,8 @@ if db.mode != "supabase":
 from webapp.api import init_api  # noqa: E402  (API securisee pour l'application mobile)
 init_api(app)
 # [paiements-notchpay]
-from webapp.payments import init_payments
+from webapp.payments import init_payments, publish_check as _publish_check, publish_begin as _publish_begin, refund_credit as _refund_credit  # [achats]
+from webapp.api import ApiError as _PayApiError  # [achats]
 init_payments(app)
 
 
@@ -307,6 +308,17 @@ def time_ago(iso: str | None) -> str:
 
 
 def is_featured(b: dict) -> bool:
+    try:  # [boost-web] un Boost paye en cours = annonce sponsorisee
+        _bu = b.get("boost_until")
+        if _bu:
+            from datetime import timezone as _tz
+            _d = datetime.fromisoformat(str(_bu).replace("Z", "+00:00"))
+            if _d.tzinfo is None:
+                _d = _d.replace(tzinfo=_tz.utc)
+            if _d > datetime.now(_tz.utc):
+                return True
+    except Exception:
+        pass
     if not b.get("is_featured"):
         return False
     try:
@@ -789,16 +801,15 @@ def _upload_files(files) -> list[str]:
 
 
 def _can_publish() -> tuple[bool, str]:
-    if not MONETIZATION or is_admin(g.user):
-        return True, ""
-    if (g.user.get("plan") or "FREE") in ("PRO", "PREMIUM"):
+    """[achats] limite de 3 annonces gratuites quand le MODE PAYANT est actif (espace admin)."""
+    if is_admin(g.user):
         return True, ""
     try:
-        n = db.count_biens_of_user(g.user["id"])
-    except Exception:
-        n = 0
-    if n >= FREE_MAX_LISTINGS:
-        return False, f"Limite gratuite atteinte ({FREE_MAX_LISTINGS} annonces). Passez à l'offre Pro ou Boost."
+        _publish_check(g.user)
+    except _PayApiError as ae:
+        return False, ae.message
+    except Exception as exc:
+        print(f"[WEB] _can_publish : {exc!r}")
     return True, ""
 
 
@@ -812,7 +823,7 @@ def publish():
     ok, msg = _can_publish()
     if not ok:
         flash(msg, "error")
-        return redirect(url_for("premium") if MONETIZATION else url_for("my_listings"))
+        return redirect(url_for("premium"))
     form = request.form
     if request.method == "POST":
         data, error = _clean_form(form, True)
@@ -829,12 +840,20 @@ def publish():
                 if not data["photos"]:
                     raise ValueError("Ajoutez au moins une photo.")
                 data["user_id"] = g.user["id"]
-                bien = db.create_bien(data)
+                _mode = _publish_begin(g.user)  # [achats] limite + credit
+                try:
+                    bien = db.create_bien(data)
+                except Exception:
+                    if _mode == "credit":
+                        _refund_credit(g.user)
+                    raise
                 if bien.get("is_active"):
                     flash("Votre annonce est publiée.", "ok")
                 else:
                     flash("Annonce envoyée : elle sera visible après validation.", "ok")
                 return redirect(url_for("detail", bien_id=bien["id"], publie=1))
+            except _PayApiError as ae:  # [achats]
+                flash(ae.message, "error")
             except ValueError as ve:
                 flash(str(ve), "error")
             except Exception as exc:

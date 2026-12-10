@@ -1,4 +1,5 @@
 {% extends 'base.html' %}{% from '_macros.html' import icon, card with context %}
+{% from '_boost.html' import boost_btn, boost_dialog with context %}
 {% block title %}{{ b.titre }} — {{ b.city }} — {{ app_name }}{% endblock %}
 {% block desc %}{{ price_text(b) }} · {{ cat_labels.get(b.categorie, '') }} {{ tr_labels.get(b.transaction, '')|lower }} à {{ b.locality }}, {{ b.city }}{% endblock %}
 {% block head %}{% if b.is_active %}
@@ -61,6 +62,7 @@
     {% if user and (user.id == b.user_id or is_admin(user)) %}
     <div class="owner-bar">
       <a class="btn btn-ghost btn-sm" href="{{ url_for('edit', bien_id=b.id) }}">{{ icon('edit', 16) }} Modifier</a>
+      {{ boost_btn(b) }}
       <form method="post" action="{{ url_for('delete', bien_id=b.id) }}" data-confirm="Supprimer définitivement cette annonce et ses photos ?" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm" type="submit">{{ icon('trash', 16) }} Supprimer</button></form>
       {% if is_admin(user) and not b.is_active %}
       <form method="post" action="{{ url_for('admin_listing_action', bien_id=b.id, action='approve') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-primary btn-sm">{{ icon('check', 16) }} Approuver</button></form>
@@ -71,4 +73,5 @@
   </section>
 </div>
 {% if similar %}<h2 class="sec">Annonces similaires</h2><div class="grid-cards">{% for s in similar %}{{ card(s, none, request.path) }}{% endfor %}</div>{% endif %}
+{{ boost_dialog() }}
 {% endblock %}

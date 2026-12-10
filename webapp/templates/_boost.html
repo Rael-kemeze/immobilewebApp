@@ -1,0 +1,74 @@
+{# Achats Notch Pay : Boost (facultatif), annonce supplementaire, abonnement Pro - boutons + fenetre de paiement #}
+{% macro boost_btn(b) %}{% if user and user.id|string == b.user_id|string and b.is_active and boost_enabled() %}{% set _until = boost_until_date(b) %}{% if _until %}<span class="badge badge-star static">🚀 Boost actif jusqu'au {{ _until.strftime('%d/%m/%Y') }}</span>{% else %}<button class="btn btn-ghost btn-sm" type="button" data-pay data-kind="boost" data-bien="{{ b.id }}">🚀 Booster (facultatif)</button>{% endif %}{% endif %}{% endmacro %}
+
+{% macro buy_btn(kind, label, cls='btn btn-primary') %}{% if user %}<button class="{{ cls }}" type="button" data-pay data-kind="{{ kind }}">{{ label }}</button>{% else %}<a class="{{ cls }}" href="{{ url_for('login', next=request.path) }}">Se connecter pour acheter</a>{% endif %}{% endmacro %}
+
+{% macro boost_dialog() %}{% if user and boost_enabled() %}
+<dialog id="boost-dlg" data-csrf="{{ csrf_token }}" data-phone="{{ user.phone or '' }}" style="border:0;border-radius:16px;padding:20px;max-width:380px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.25)">
+  <h2 id="bst-title" style="margin:0 0 8px"></h2>
+  <p class="muted small" id="bst-info">Chargement…</p>
+  <div id="bst-form">
+    <label style="display:block;margin:8px 0"><input type="radio" name="bst-m" value="mtn" checked> MTN MoMo</label>
+    <label style="display:block;margin:8px 0"><input type="radio" name="bst-m" value="orange"> Orange Money</label>
+    <label for="bst-tel" class="small">Numéro Mobile Money</label>
+    <input id="bst-tel" type="tel" inputmode="numeric" placeholder="6XXXXXXXX" maxlength="12" style="width:100%;margin:4px 0 10px">
+  </div>
+  <p id="bst-msg" class="small" style="min-height:1.4em;margin:6px 0"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button type="button" class="btn btn-ghost btn-sm" id="bst-close">Fermer</button>
+    <button type="button" class="btn btn-primary btn-sm" id="bst-pay">Payer</button>
+  </div>
+</dialog>
+<script>
+(function(){
+  var dlg=document.getElementById('boost-dlg'); if(!dlg||!dlg.showModal) return;
+  var $=function(i){return document.getElementById(i)}, bien=null, kind='boost', busy=false, closed=true, cfg=null;
+  var msg=$('bst-msg'), pay=$('bst-pay'), tel=$('bst-tel');
+  var TXT={boost:['🚀 Booster mon annonce',function(o){return 'Votre annonce sera mise en avant en tête de liste pendant '+o.days+' jours pour '+o.price+' FCFA. C’est facultatif.'}],
+           pub:['Publier une annonce de plus',function(o){return o.price+' FCFA pour publier 1 annonce supplémentaire.'}],
+           pro:['Abonnement Pro',function(o){return o.price+' FCFA pour '+o.days+' jours : annonces illimitées.'}]};
+  function say(t,err){msg.textContent=t||'';msg.style.color=err?'#C62828':'';}
+  function post(url,data){return fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':dlg.dataset.csrf},body:JSON.stringify(data)}).then(function(r){return r.json()});}
+  function fill(){var o=cfg&&cfg[kind]; $('bst-title').textContent=TXT[kind][0];
+    if(!o){$('bst-info').textContent='Chargement…';return;}
+    $('bst-info').textContent=TXT[kind][1](o); pay.textContent='Payer '+o.price+' FCFA';}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-pay]'); if(!b) return;
+    kind=b.getAttribute('data-kind')||'boost'; bien=b.getAttribute('data-bien'); busy=false; closed=false; pay.disabled=false; say('');
+    var d=(dlg.dataset.phone||'').replace(/\D/g,'').slice(-9); if(d&&!tel.value) tel.value=d;
+    fill(); dlg.showModal();
+    fetch('/boost/config',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(c){cfg=c;fill();
+      if(kind!=='boost'&&!c.monetized){say("Cet achat n'est pas encore ouvert : tout est gratuit pour le moment.",true);pay.disabled=true;}}).catch(function(){say('Connexion impossible.',true)});
+  });
+  $('bst-close').onclick=function(){closed=true;dlg.close();};
+  dlg.addEventListener('close',function(){closed=true;});
+  function done(){ if(kind==='pub') location.href='/publier'; else location.reload(); }
+  function poll(ref,n){
+    if(closed) return;
+    if(n>45){say("Pas encore confirmé. Si vous avez payé, l'achat s'activera automatiquement dans quelques minutes.");busy=false;pay.disabled=false;return;}
+    setTimeout(function(){
+      fetch('/boost/status/'+encodeURIComponent(ref),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(s){
+        var st=String(s.status||'').toUpperCase();
+        if(s.applied||st==='COMPLETE'){say('✅ Paiement confirmé !');setTimeout(done,1200);return;}
+        if(['FAILED','CANCELED','CANCELLED','EXPIRED'].indexOf(st)>=0){say("Paiement non abouti. Vous pouvez réessayer.",true);busy=false;pay.disabled=false;return;}
+        if(st==='REVIEW'){say('Paiement reçu mais à vérifier. Contactez-nous avec la référence '+ref+'.',true);return;}
+        poll(ref,n+1);
+      }).catch(function(){poll(ref,n+1)});
+    },4000);
+  }
+  pay.onclick=function(){
+    if(busy) return;
+    var d=(tel.value||'').replace(/\D/g,''); if(d.indexOf('237')===0&&d.length===12) d=d.slice(3);
+    if(!(d.length===9&&d.charAt(0)==='6')){say('Numéro invalide : 9 chiffres commençant par 6.',true);return;}
+    var m=document.querySelector('input[name=bst-m]:checked').value;
+    busy=true;pay.disabled=true;say('Envoi de la demande de paiement…');
+    post('/boost/init',{kind:kind,bien_id:bien,method:m,phone:d}).then(function(r){
+      if(!r.ok){busy=false;pay.disabled=false;say(r.message||'Paiement impossible pour le moment.',true);return;}
+      if(r.pay_url&&!r.direct){window.open(r.pay_url,'_blank');say('Terminez le paiement dans la page qui s’ouvre, puis revenez ici.');}
+      else say('Une demande vient d’être envoyée sur votre téléphone. Validez-la avec votre code secret.');
+      poll(r.reference,0);
+    }).catch(function(){busy=false;pay.disabled=false;say('Connexion impossible. Réessayez.',true);});
+  };
+})();
+</script>
+{% endif %}{% endmacro %}

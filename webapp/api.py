@@ -400,7 +400,14 @@ def _create_bien(u, p):
     photos = payload.get("photos") or []
     if not isinstance(photos, list) or len(photos) > 20 or any(not isinstance(x, str) or len(x) > 600 for x in photos):
         raise ApiError(400, "BAD_ARGS", "Photos invalides")
-    return db.create_bien(payload, force_approve=bool(p["force_approve"]) and admin)
+    from webapp import payments as _pay  # [achats] limite de publication + credit
+    mode = _pay.publish_begin(u)
+    try:
+        return db.create_bien(payload, force_approve=bool(p["force_approve"]) and admin)
+    except Exception:
+        if mode == "credit":
+            _pay.refund_credit(u)
+        raise
 
 
 @rpc("update_bien")
