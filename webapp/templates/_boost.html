@@ -1,5 +1,5 @@
-{# Achats Notch Pay : Boost (facultatif), annonce supplementaire, abonnement Pro - boutons + fenetre de paiement #}
-{% macro boost_btn(b) %}{% if user and user.id|string == b.user_id|string and b.is_active and boost_enabled() %}{% set _until = boost_until_date(b) %}{% if _until %}<span class="badge badge-star static">🚀 Boost actif jusqu'au {{ _until.strftime('%d/%m/%Y') }}</span>{% else %}<button class="btn btn-ghost btn-sm" type="button" data-pay data-kind="boost" data-bien="{{ b.id }}">🚀 Booster (facultatif)</button>{% endif %}{% endif %}{% endmacro %}
+{# Achats Notch Pay : Boost, annonce supplementaire, abonnement Pro - boutons + fenetre de paiement #}
+{% macro boost_btn(b) %}{% if user and user.id|string == b.user_id|string and b.is_active and boost_enabled() %}{% set _until = boost_until_date(b) %}{% if _until %}<span class="badge badge-star static">Boost actif jusqu'au {{ _until.strftime('%d/%m/%Y') }}</span>{% else %}<button class="btn btn-accent btn-sm" type="button" data-pay data-kind="boost" data-bien="{{ b.id }}">Booster</button>{% endif %}{% endif %}{% endmacro %}
 
 {% macro buy_btn(kind, label, cls='btn btn-primary') %}{% if user %}<button class="{{ cls }}" type="button" data-pay data-kind="{{ kind }}">{{ label }}</button>{% else %}<a class="{{ cls }}" href="{{ url_for('login', next=request.path) }}">Se connecter pour acheter</a>{% endif %}{% endmacro %}
 
@@ -24,7 +24,7 @@
   var dlg=document.getElementById('boost-dlg'); if(!dlg||!dlg.showModal) return;
   var $=function(i){return document.getElementById(i)}, bien=null, kind='boost', busy=false, closed=true, cfg=null;
   var msg=$('bst-msg'), pay=$('bst-pay'), tel=$('bst-tel');
-  var TXT={boost:['🚀 Booster mon annonce',function(o){return 'Votre annonce sera mise en avant en tête de liste pendant '+o.days+' jours pour '+o.price+' FCFA. C’est facultatif.'}],
+  var TXT={boost:['Booster mon annonce',function(o){return 'Votre annonce sera mise en avant en tête de liste pendant '+o.days+' jours pour '+o.price+' FCFA.'}],
            pub:['Publier une annonce de plus',function(o){return o.price+' FCFA pour publier 1 annonce supplémentaire.'}],
            pro:['Abonnement Pro',function(o){return o.price+' FCFA pour '+o.days+' jours : annonces illimitées.'}]};
   function say(t,err){msg.textContent=t||'';msg.style.color=err?'#C62828':'';}

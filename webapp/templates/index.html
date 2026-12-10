@@ -1,4 +1,5 @@
 {% extends 'base.html' %}{% from '_macros.html' import icon, card with context %}
+{% from '_boost.html' import boost_btn, boost_dialog with context %}
 {% block content %}
 <section class="hero">
   <h1>Immobilier, <em>partout</em>, simplement.</h1>
@@ -58,4 +59,5 @@
   {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('index') }}">Voir toutes les annonces</a>{% else %}<a class="btn btn-primary" href="{{ url_for('publish') }}">Publier une annonce</a>{% endif %}
 </div>
 {% endif %}
+{{ boost_dialog() }}
 {% endblock %}
