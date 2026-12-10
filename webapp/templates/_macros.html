@@ -34,7 +34,6 @@
 
 {% macro card(b, favs, next_url) -%}
 <article class="card">
-  {% if request.endpoint == 'index' and user and user.id|string == b.user_id|string and b.is_active and boost_enabled() and not boost_until_date(b) %}<button class="btn btn-accent btn-sm" type="button" data-pay data-kind="boost" data-bien="{{ b.id }}" style="width:100%;border-radius:0;min-height:40px">Booster</button>{# [boost-accueil] #}{% endif %}
   <a class="card-img" href="{{ url_for('detail', bien_id=b.id) }}" aria-label="{{ b.titre }}">
     <img loading="lazy" src="{{ thumb((b.photos or [None])[0], 640) }}" alt="{{ b.titre }}">
     <span class="badge {{ 'badge-sale' if b.transaction == 'VENTE' else 'badge-rent' }}">{{ tr_labels.get(b.transaction, '') }}</span>
@@ -48,7 +47,7 @@
   </form>
   {% endif %}
   <div class="card-body">
-    <div class="price">{{ price_text(b) }}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="price">{{ price_text(b) }}</div>{% if request.endpoint == 'index' and user and user.id|string == b.user_id|string and b.is_active and boost_enabled() and not boost_until_date(b) %}<button class="btn btn-accent btn-sm" type="button" data-pay data-kind="boost" data-bien="{{ b.id }}">Booster</button>{# [boost-accueil2] #}{% endif %}</div>
     <h3><a href="{{ url_for('detail', bien_id=b.id) }}">{{ b.titre }}</a></h3>
     <p class="muted loc">{{ icon('pin', 14) }} {{ b.locality }}, {{ b.city }}</p>
     <div class="specs">
