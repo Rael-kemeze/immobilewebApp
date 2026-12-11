@@ -23,7 +23,7 @@
     <ul><li>{{ icon('check', 14) }} Votre annonce en tête de liste</li><li>{{ icon('check', 14) }} Badge « Sponsorisé »</li><li>{{ icon('check', 14) }} Facultatif, depuis votre annonce</li></ul>
     <p><a class="btn btn-ghost btn-sm" href="{{ url_for('my_listings') }}">Mes annonces</a></p></div>
 </div>
-{% if whatsapp %}<p class="center"><a class="btn btn-wa" href="https://wa.me/{{ whatsapp }}?text={{ 'Bonjour, j\'ai une question sur les offres IMMOBILE.'|urlencode }}" target="_blank" rel="noopener">{{ icon('chat', 18) }} Une question ? WhatsApp</a></p>{% endif %}
+{% if whatsapp %}<p class="center"><a class="btn btn-wa" href="https://wa.me/{{ whatsapp }}?text={{ 'Bonjour, j\'ai une question sur les offres ImMobile.'|urlencode }}" target="_blank" rel="noopener">{{ icon('chat', 18) }} Une question ? WhatsApp</a></p>{% endif %}
 </div>
 {{ boost_dialog() }}
 {% endblock %}

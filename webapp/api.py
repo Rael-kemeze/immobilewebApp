@@ -1,4 +1,4 @@
-"""API securisee IMMOBILE  (webapp/api.py)
+"""API securisee ImMobile  (webapp/api.py)
 
 L'application mobile ne parle plus a Supabase : elle appelle ce serveur.
 Seul ce serveur connait la cle secrete Supabase (service_role) et les cles Cloudinary.

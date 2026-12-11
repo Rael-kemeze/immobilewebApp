@@ -1,4 +1,4 @@
-"""IMMOBILE - application WEB complete (visiteurs, iPhone, ordinateur).
+"""ImMobile - application WEB complete (visiteurs, iPhone, ordinateur).
 
 Meme base que l'application Android : memes comptes, memes annonces (Supabase), memes
 photos (Cloudinary). Ce programme REUTILISE services/db.py : aucune donnee n'est dupliquee.
@@ -40,7 +40,7 @@ except Exception:
     pass
 
 # ------------------------------------------------------------------ configuration
-APP_NAME = C.APP_CONFIG.get("APP_NAME", "IMMOBILE")
+APP_NAME = C.APP_CONFIG.get("APP_NAME", "ImMobile")
 MAX_PHOTOS = int(C.APP_CONFIG.get("MAX_PHOTOS", 5))
 MIN_PASSWORD = int(C.APP_CONFIG.get("MIN_PASSWORD_LENGTH", 6))
 PER_PAGE = 12
@@ -632,7 +632,7 @@ def register():
                     session["uid"] = user["id"]
                     session["csrf"] = secrets.token_urlsafe(24)
                     session.permanent = True
-                    flash("Bienvenue sur IMMOBILE ! Votre compte est créé.", "ok")
+                    flash("Bienvenue sur ImMobile ! Votre compte est créé.", "ok")
                     return redirect(safe_next(nxt))
             except ValueError:
                 error = "Ce numéro est déjà utilisé."
@@ -1109,7 +1109,7 @@ def download_apk():
         if APK_URL:
             return redirect(APK_URL)
         abort(404)
-    return send_from_directory(str(DOWNLOAD_DIR), f.name, as_attachment=True, download_name="IMMOBILE.apk",
+    return send_from_directory(str(DOWNLOAD_DIR), f.name, as_attachment=True, download_name="ImMobile.apk",
                                mimetype="application/vnd.android.package-archive", max_age=300)
 
 

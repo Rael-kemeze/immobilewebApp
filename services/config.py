@@ -1,7 +1,7 @@
-"""Configuration centrale de l'application IMMOBILE."""
+"""Configuration centrale de l'application ImMobile."""
 
 APP_CONFIG = {
-    "APP_NAME": "IMMOBILE",
+    "APP_NAME": "ImMobile",
     "ADMIN_PHONE": "+237693376705",
     "ADMIN_PASSWORD": "admin123",
     # Le compte admin est TOUJOURS cree s'il manque, et toujours remis en

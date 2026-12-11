@@ -413,8 +413,8 @@ def _start_payment(user, body):
     offer = globals()["offer"](kind)
     ref = PREFIX[kind] + "-" + uuid.uuid4().hex[:18].upper()
     desc = {"boost": lambda: f"Boost {offer['days']} jours - {str(bien.get('titre') or '')[:60]}",
-            "pub": lambda: "IMMOBILE - 1 annonce supplementaire",
-            "pro": lambda: f"IMMOBILE - abonnement Pro {offer['days']} jours"}[kind]()
+            "pub": lambda: "ImMobile - 1 annonce supplementaire",
+            "pro": lambda: f"ImMobile - abonnement Pro {offer['days']} jours"}[kind]()
     row = {"reference": ref, "user_id": str(user["id"]), "bien_id": str(bien["id"]) if bien else None,
            "country_code": user.get("country_code") or "CM", "plan_days": offer["days"],
            "amount": offer["price"], "currency": "FCFA", "currency_iso": CURRENCY,
@@ -422,7 +422,7 @@ def _start_payment(user, body):
            "customer_name": str(user.get("username") or "")[:80], "customer_email": user.get("email"),
            "status": "PENDING", "applied": False}
     A.db._safe_execute(_table().insert(row))
-    customer = {"name": row["customer_name"] or "Client IMMOBILE", "phone": phone}
+    customer = {"name": row["customer_name"] or "Client ImMobile", "phone": phone}
     if user.get("email"):
         customer["email"] = user["email"]
     try:
