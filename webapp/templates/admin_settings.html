@@ -1,0 +1,53 @@
+{% extends 'base.html' %}{% from '_macros.html' import icon with context %}
+{% block title %}Réglages — Administration{% endblock %}
+{% block content %}
+<div class="list-head"><h1>Contrôle à distance</h1><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_home') }}">← Administration</a></div>
+<p class="muted">Gérez l'application et le site sans republier. Les changements s'appliquent au site web et à l'application mobile (délai d'une à deux minutes).</p>
+{% if not mode_ok %}<p class="flash error">Base Supabase non connectée : l'enregistrement est impossible dans ce mode.</p>{% endif %}
+<form method="post" class="form card-form" style="max-width:720px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+
+  <h2 class="sec">Mode payant</h2>
+  <label class="check"><input type="checkbox" name="enable_monetization" {{ 'checked' if c.get('enable_monetization') or c.get('enable_payments') else '' }}> <strong>Activer le mode payant</strong></label>
+  <p class="muted small">Désactivé : tout est gratuit et illimité. Activé : chaque utilisateur a 3 annonces gratuites, puis achète une annonce en plus ou le Pro. Le Boost reste toujours disponible.</p>
+  <label class="check"><input type="checkbox" name="enable_boost_only" {{ 'checked' if c.get('enable_boost_only') else '' }}> Gratuit + option Boost seulement <span class="muted small">(annule la limite de 3 annonces, même si le mode payant est coché)</span></label>
+
+  <h2 class="sec">Tarifs</h2>
+  <div class="grid2">
+    <label>Boost : prix (FCFA)<input type="number" name="price_boost" min="100" step="100" value="{{ offers.boost.price }}"></label>
+    <label>Boost : durée (jours)<input type="number" name="days_boost" min="1" max="400" value="{{ offers.boost.days }}"></label>
+    <label>Annonce en plus : prix (FCFA)<input type="number" name="price_pub" min="100" step="100" value="{{ offers.pub.price }}"></label>
+    <label>Pro : prix (FCFA)<input type="number" name="price_pro" min="100" step="100" value="{{ offers.pro.price }}"></label>
+    <label>Pro : durée (jours)<input type="number" name="days_pro" min="1" max="400" value="{{ offers.pro.days }}"></label>
+  </div>
+
+  <h2 class="sec">Versions de l'application (APK)</h2>
+  <div class="grid2">
+    <label>Version<input type="text" name="latest_version" maxlength="20" value="{{ c.get('latest_version','1.0.0') }}"></label>
+    <label>Code<input type="number" name="version_code" min="1" value="{{ c.get('version_code',100) }}"></label>
+    <label>Version minimale<input type="text" name="min_required_version" maxlength="20" value="{{ c.get('min_required_version','1.0.0') }}"></label>
+    <label>Code minimal<input type="number" name="min_required_code" min="1" value="{{ c.get('min_required_code',100) }}"></label>
+  </div>
+  <p class="muted small">Code minimal inférieur au code actuel : mise à jour proposée. Code minimal égal ou supérieur : mise à jour <strong>obligatoire</strong>.</p>
+  <label>Nouveautés<textarea name="changelog" rows="2" maxlength="600">{{ c.get('changelog','') }}</textarea></label>
+  <label>Message de mise à jour<input type="text" name="update_message" maxlength="300" value="{{ c.get('update_message','Nouvelle version disponible') }}"></label>
+  <label>Message de mise à jour obligatoire<input type="text" name="force_update_message" maxlength="300" value="{{ c.get('force_update_message','Mise à jour obligatoire') }}"></label>
+
+  <h2 class="sec">Liens</h2>
+  <label>Lien de l'APK<input type="text" name="apk_url" maxlength="500" value="{{ c.get('apk_url','') }}"></label>
+  <label>Lien du site<input type="text" name="download_url" maxlength="500" value="{{ c.get('download_url','') }}"></label>
+
+  <h2 class="sec">Numéros Mobile Money</h2>
+  <div class="grid2">
+    <label>MTN MoMo<input type="text" name="mtn_number" maxlength="30" value="{{ pm.get('mtn_number','') }}"></label>
+    <label>Orange Money<input type="text" name="orange_number" maxlength="30" value="{{ pm.get('orange_number','') }}"></label>
+    <label>WhatsApp<input type="text" name="whatsapp" maxlength="30" value="{{ pm.get('whatsapp','') }}"></label>
+  </div>
+
+  <h2 class="sec">Maintenance</h2>
+  <label class="check"><input type="checkbox" name="maintenance_mode" {{ 'checked' if c.get('maintenance_mode') else '' }}> Mode maintenance <span class="muted small">(bloque l'application mobile)</span></label>
+  <label>Message de maintenance<input type="text" name="maintenance_message" maxlength="300" value="{{ c.get('maintenance_message','Maintenance en cours') }}"></label>
+
+  <button class="btn btn-primary btn-block" type="submit" {{ '' if mode_ok else 'disabled' }}>Enregistrer</button>
+</form>
+{% endblock %}

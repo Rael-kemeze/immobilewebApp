@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% from '_macros.html' import icon with context %}
+{% block title %}Stockage — Administration{% endblock %}
+{% block content %}
+<div class="list-head"><h1>Base de données et stockage</h1><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_home') }}">← Administration</a></div>
+<p class="muted">Vérifiez l'espace utilisé, nettoyez les photos orphelines et les anciennes données.</p>
+<div class="grid4 stats">
+  {% for label, key in [('Utilisateurs','users_total'),('Annonces','biens_total'),('Favoris','favoris_total'),('Notifications','notifications_total'),('Alertes','alerts_total'),('Codes OTP','otp_codes_total'),('Fichiers photos','storage_files'),('Espace photos (Mo)','storage_size_mb')] %}
+  <div class="stat"><b>{{ stats.get(key, '—') }}</b><span class="muted">{{ label }}</span></div>{% endfor %}
+</div>
+<div class="row-item"><div><strong>Photos orphelines</strong><br><span class="muted small">Photos qui n'appartiennent plus à aucune annonce.</span></div>
+  <form method="post" action="{{ url_for('admin_extra.storage_action', action='orphelines') }}" class="inline" data-confirm="Supprimer les photos orphelines ?"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-ghost btn-sm">Nettoyer</button></form></div>
+<div class="row-item"><div><strong>Anciennes données</strong><br><span class="muted small">Notifications de plus de 30 jours, codes OTP anciens, annonces inactives depuis 90 jours.</span></div>
+  <form method="post" action="{{ url_for('admin_extra.storage_action', action='anciennes') }}" class="inline" data-confirm="Supprimer les anciennes données ?"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-ghost btn-sm">Nettoyer</button></form></div>
+<div class="row-item"><div><strong>Tout optimiser</strong><br><span class="muted small">Les deux nettoyages ci-dessus, avec un rapport de l'espace gagné.</span></div>
+  <form method="post" action="{{ url_for('admin_extra.storage_action', action='tout') }}" class="inline" data-confirm="Lancer l'optimisation complète ?"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn btn-primary btn-sm">Optimiser</button></form></div>
+{% endblock %}

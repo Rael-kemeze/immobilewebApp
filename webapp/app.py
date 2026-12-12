@@ -105,6 +105,8 @@ init_api(app)
 from webapp.payments import init_payments, publish_check as _publish_check, publish_begin as _publish_begin, refund_credit as _refund_credit  # [achats]
 from webapp.api import ApiError as _PayApiError  # [achats]
 init_payments(app)
+from webapp.admin_extra import init_admin_extra  # [admin-web]
+init_admin_extra(app)  # [admin-web]
 
 
 
