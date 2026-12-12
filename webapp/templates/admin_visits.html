@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% from '_macros.html' import icon with context %}
+{% block title %}Visites — Administration{% endblock %}
+{% block content %}
+<div class="list-head"><h1>Visites du site</h1><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_home') }}">← Administration</a></div>
+{% if err %}<p class="flash error">{{ err }}</p>{% endif %}
+<div class="row-end" style="margin:8px 0">
+  {% for j in (7, 30, 90) %}<a class="btn {{ 'btn-primary' if days == j else 'btn-ghost' }} btn-sm" href="{{ url_for('admin_visits.page', j=j) }}">{{ j }} jours</a>{% endfor %}
+</div>
+<div class="grid4 stats">
+  <div class="stat"><b>{{ st.today }}</b><span class="muted">Visites aujourd'hui</span></div>
+  <div class="stat"><b>{{ st.today_u }}</b><span class="muted">Visiteurs aujourd'hui</span></div>
+  <div class="stat"><b>{{ st.visits }}</b><span class="muted">Pages vues ({{ days }} j)</span></div>
+  <div class="stat"><b>{{ st.uniques }}</b><span class="muted">Visiteurs ({{ days }} j, cumul journalier)</span></div>
+  <div class="stat"><b>{{ st.apk }}</b><span class="muted">Téléchargements APK</span></div>
+</div>
+<h2 class="sec">Par jour</h2>
+<div style="display:flex;align-items:flex-end;gap:2px;height:140px;padding:8px 0;border-bottom:1px solid var(--bd)">
+  {% for s in st.series %}<div title="{{ s.day }} : {{ s.visits }} pages vues, {{ s.uniques }} visiteurs" style="flex:1;min-width:2px;background:var(--p, #0F6B3F);opacity:{{ 1 if loop.last else 0.75 }};height:{{ (s.visits / st.max * 100)|round|int if s.visits else 1 }}%;border-radius:3px 3px 0 0"></div>{% endfor %}
+</div>
+<p class="muted small">{{ st.series[0].day }} → {{ st.series[-1].day }} · passez la souris ou appuyez sur une barre pour le détail.</p>
+<div class="grid2">
+  <div><h2 class="sec">Pages les plus vues</h2>
+    {% for p, n in st.pages %}<div class="row-item"><div>{{ p }}</div><strong>{{ n }}</strong></div>{% else %}<p class="muted">Pas encore de données.</p>{% endfor %}</div>
+  <div><h2 class="sec">Annonces les plus vues</h2>
+    {% for bid, n in st.bien_hits %}<div class="row-item"><div><a href="{{ url_for('detail', bien_id=bid) }}">{{ titles.get(bid) }}</a></div><strong>{{ n }}</strong></div>{% else %}<p class="muted">Pas encore de données.</p>{% endfor %}</div>
+  <div><h2 class="sec">D'où viennent les visiteurs</h2>
+    {% for r, n in st.refs %}<div class="row-item"><div>{{ r }}</div><strong>{{ n }}</strong></div>{% else %}<p class="muted">Pas encore de données.</p>{% endfor %}</div>
+  <div><h2 class="sec">Appareils</h2>
+    {% for d, n in st.devs.items() %}<div class="row-item"><div>{{ d|capitalize }}</div><strong>{{ n }}</strong></div>{% else %}<p class="muted">Pas encore de données.</p>{% endfor %}</div>
+</div>
+<p class="muted small">Le compteur est anonyme (aucun cookie, aucune adresse IP conservée) et ignore les robots et les administrateurs. Les données sont gardées 90 jours.</p>
+{% endblock %}
